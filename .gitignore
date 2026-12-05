@@ -70,3 +70,5 @@ wercker.env
 
 # local credentials for opt-in integration tests - never commit
 **/.env
+.agents/skills/openspec-*
+.agents/skills/.openspec-target
