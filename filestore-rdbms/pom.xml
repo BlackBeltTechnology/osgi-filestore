@@ -25,6 +25,7 @@
                             !javax.annotation,
                             !lombok,
                             ,liquibase;version="[4,5)",
+                            com.google.common.*;version="[30.0,34)",
                             *
                         </Import-Package>
                         <_sources>true</_sources>
