@@ -436,6 +436,7 @@
                             <Import-Package>
                                 !javax.annotation,
                                 !lombok,
+                                com.google.common.*;version="[30.0,34)",
                                 *
                             </Import-Package>
                         </instructions>
