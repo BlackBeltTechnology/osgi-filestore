@@ -93,17 +93,17 @@ osgi-filestore/
 - **jose4j** 0.7.2 — JWT token creation and validation
 - **Apache Commons FileUpload** 1.3.3 — multipart HTTP upload parsing
 - **Apache Sling Commons MIME** 2.1.8 — MIME type resolution
-- **Lombok** 1.18.34 — boilerplate reduction (@Getter, @Setter, @Builder, @Slf4j)
+- **Lombok** 1.18.48 — boilerplate reduction (@Getter, @Setter, @Builder, @Slf4j)
 
 ### Build & Quality
 - **Maven** 3.8.x (wrapper: `./mvnw`)
 - **Felix Maven Bundle Plugin** — generates OSGi bundle manifests
 - **JUnit Jupiter** 5.9.1 — unit testing
-- **Mockito** 4.8.0 — mocking
+- **Mockito** 5.25.0 — mocking
 - **Hamcrest** 2.2 — assertions
 - **Pax Exam** 4.13.5 — OSGi integration testing in Karaf
 - **TestContainers** 1.21.1 — PostgreSQL containers for RDBMS tests
-- **JaCoCo** 0.8.12 — code coverage
+- **JaCoCo** 0.8.16 — code coverage
 - **SonarQube** — static analysis (runs on develop)
 
 ## Build Commands
