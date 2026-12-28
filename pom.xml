@@ -33,8 +33,8 @@
         <jose4j-version>0.7.2</jose4j-version>
 
         <osgi-liquibase-version>1.3.0.20261208_195631_4cb57bf2_develop</osgi-liquibase-version>
-        <osgi-utils-version>1.1.1.20261227_151203_de5a81b5_develop</osgi-utils-version>
-        <karaf-features-version>2.0.2.20261227_090658_5e4dfebd_develop</karaf-features-version>
+        <osgi-utils-version>1.1.1.20261228_084329_eac84d4a_develop</osgi-utils-version>
+        <karaf-features-version>2.0.2.20261227_234101_a1961fe9_develop</karaf-features-version>
 
         <!--suppress UnresolvedMavenProperty -->
         <logback-test-config>${maven.multiModuleProjectDirectory}/logback-test.xml</logback-test-config>
