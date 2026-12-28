@@ -27,7 +27,7 @@
         <servlet-api.version>2.5</servlet-api.version>
         
         <guava.version>30.1-jre</guava.version>
-        <lombok.version>1.18.34</lombok.version>
+        <lombok.version>1.18.48</lombok.version>
         <slf4j.version>1.7.32</slf4j.version>
         <karaf-version>4.4.7</karaf-version>
         <jose4j-version>0.7.2</jose4j-version>
@@ -49,7 +49,7 @@
         <sonar.java.coveragePlugin>jacoco</sonar.java.coveragePlugin>
         <sonar.language>java</sonar.language>
         <sonar.java.source>${java.version}</sonar.java.source>
-        <jacoco.version>0.8.12</jacoco.version>
+        <jacoco.version>0.8.16</jacoco.version>
 
     </properties>
 
@@ -263,6 +263,9 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
                 <version>3.10.1</version>
+                <configuration>
+                    <proc>full</proc>
+                </configuration>
             </plugin>
             
             <plugin>
