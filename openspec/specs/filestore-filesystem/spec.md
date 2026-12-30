@@ -138,3 +138,6 @@ The service SHALL register a `URLStreamHandlerService` on activation and unregis
 - **GIVEN** the component was previously activated and the `URLStreamHandlerService` is registered
 - **WHEN** `deactivate()` is called
 - **THEN** the `URLStreamHandlerService` registration is unregistered and the reference is set to `null`
+
+### Requirement: Use without OSGi
+`FileSystemFileStoreService` SHALL have a public constructor with all dependencies and settings. An instance created with it SHALL behave like the OSGi component with the same settings. It SHALL register nothing; its access URLs carry their own handler (see `filestore-urlhandler`).

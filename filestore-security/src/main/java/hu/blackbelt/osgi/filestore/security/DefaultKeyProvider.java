@@ -50,26 +50,45 @@ public class DefaultKeyProvider implements KeyProvider {
 
     private Key privateKey;
 
+    /** For OSGi. */
+    public DefaultKeyProvider() {
+    }
+
+    /**
+     * Creates a key provider without OSGi. Without a secret or keys it generates one, so tokens are valid only until the next start.
+     *
+     * @param algorithm JWT signature algorithm
+     * @param secret    BASE64 coded secret for HMAC algorithms
+     * @param keys      BASE64 coded JSON of the key pair for RSA and EC algorithms
+     */
+    public DefaultKeyProvider(final String algorithm, final String secret, final String keys) {
+        configure(algorithm, secret, keys);
+    }
+
     @Activate
     public void activate(final KeyProiderConfig config) {
-        if (config.algorithm().startsWith("HS")) {
-            loadHMACKey(config);
-        } else if (config.algorithm().startsWith("RS")) {
-            loadRSAKey(config);
-        } else if (config.algorithm().startsWith("ES")) {
-            loadECKey(config);
-        } else if (config.algorithm().startsWith("PS")) {
-            loadRSAKey(config);
-        } else if (!AlgorithmIdentifiers.NONE.equals(config.algorithm())) {
-            throw new UnsupportedOperationException("Unsupported JWT algorithm: " + config.algorithm());
+        configure(config.algorithm(), config.secret(), config.keys());
+    }
+
+    private void configure(final String algorithm, final String secret, final String keys) {
+        if (algorithm.startsWith("HS")) {
+            loadHMACKey(secret);
+        } else if (algorithm.startsWith("RS")) {
+            loadRSAKey(keys);
+        } else if (algorithm.startsWith("ES")) {
+            loadECKey(keys);
+        } else if (algorithm.startsWith("PS")) {
+            loadRSAKey(keys);
+        } else if (!AlgorithmIdentifiers.NONE.equals(algorithm)) {
+            throw new UnsupportedOperationException("Unsupported JWT algorithm: " + algorithm);
         }
     }
 
-    private void loadRSAKey(KeyProiderConfig config) {
+    private void loadRSAKey(final String keys) {
         try {
-            if (config.keys() != null && !"".equals(config.keys())) {
+            if (keys != null && !"".equals(keys)) {
                 log.info("Loading RSA key pair...");
-                final PublicJsonWebKey jsonWebKey = PublicJsonWebKey.Factory.newPublicJwk(new String(Base64.getDecoder().decode(config.keys())));
+                final PublicJsonWebKey jsonWebKey = PublicJsonWebKey.Factory.newPublicJwk(new String(Base64.getDecoder().decode(keys)));
                 privateKey = jsonWebKey.getPrivateKey();
                 publicKey = jsonWebKey.getPublicKey();
             } else {
@@ -86,11 +105,11 @@ public class DefaultKeyProvider implements KeyProvider {
         }
     }
 
-    private void loadECKey(KeyProiderConfig config) {
+    private void loadECKey(final String keys) {
         try {
-            if (config.keys() != null && !"".equals(config.keys())) {
+            if (keys != null && !"".equals(keys)) {
                 log.info("Loading EC key pair...");
-                final PublicJsonWebKey jsonWebKey = PublicJsonWebKey.Factory.newPublicJwk(new String(Base64.getDecoder().decode(config.keys())));
+                final PublicJsonWebKey jsonWebKey = PublicJsonWebKey.Factory.newPublicJwk(new String(Base64.getDecoder().decode(keys)));
                 privateKey = jsonWebKey.getPrivateKey();
                 publicKey = jsonWebKey.getPublicKey();
             } else {
@@ -107,10 +126,10 @@ public class DefaultKeyProvider implements KeyProvider {
         }
     }
 
-    private void loadHMACKey(KeyProiderConfig config) {
-        if (config.secret() != null && !"".equals(config.secret())) {
+    private void loadHMACKey(final String secret) {
+        if (secret != null && !"".equals(secret)) {
             log.info("Loading HMAC secret...");
-            privateKey = new HmacKey(Base64.getDecoder().decode(config.secret()));
+            privateKey = new HmacKey(Base64.getDecoder().decode(secret));
             publicKey = privateKey;
         } else {
             try {

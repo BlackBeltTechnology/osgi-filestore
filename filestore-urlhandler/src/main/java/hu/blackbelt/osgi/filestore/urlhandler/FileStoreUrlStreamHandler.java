@@ -37,7 +37,6 @@ public class FileStoreUrlStreamHandler extends AbstractURLStreamHandlerService i
 
     @Override
     public URLConnection openConnection(URL url) {
-        String uuid = url.toString().substring((fileStoreService.getProtocol() + ":").length(), url.toString().indexOf("-"));
-        return new FileStoreUrlConnection(url, fileStoreService, uuid);
+        return LocalFileStoreUrlStreamHandler.open(url, fileStoreService);
     }
 }
