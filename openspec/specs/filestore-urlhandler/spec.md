@@ -34,7 +34,7 @@ Where `<protocol>` is the value returned by `FileStoreService.getProtocol()`, `<
 
 ### Requirement: URL Connection Opening
 
-The `FileStoreUrlStreamHandler.openConnection(URL)` method SHALL parse the UUID from the given URL and return a `FileStoreUrlConnection`. The UUID SHALL be extracted by taking the substring of `url.toString()` starting after `fileStoreService.getProtocol() + ":"` and ending before the first `"-"` character. The returned `FileStoreUrlConnection` SHALL hold references to the original URL, the `FileStoreService`, and the extracted UUID.
+The `FileStoreUrlStreamHandler.openConnection(URL)` method SHALL parse the UUID from the given URL and return a `FileStoreUrlConnection`. The UUID SHALL be extracted by taking the substring of `url.toString()` starting after `fileStoreService.getProtocol() + ":"` and ending before the first `"-"` character. If that text starts with a UUID in the form 8-4-4-4-12, the whole UUID with its hyphens SHALL be used, because the RDBMS store creates such ids. The returned `FileStoreUrlConnection` SHALL hold references to the original URL, the `FileStoreService`, and the extracted UUID.
 
 #### Scenario: Open connection from a valid filestore URL
 - **GIVEN** `FileStoreService.getProtocol()` returns `"filestore"` and the URL is `"filestore:550e8400e29b41d4-document.pdf"`
@@ -45,6 +45,14 @@ The `FileStoreUrlStreamHandler.openConnection(URL)` method SHALL parse the UUID 
 - **GIVEN** `FileStoreService.getProtocol()` returns `"fs"` and the URL is `"fs:a1b2c3d4-report.xlsx"`
 - **WHEN** `openConnection(url)` is called
 - **THEN** the extracted UUID is `"a1b2c3d4"` (everything between `"fs:"` and the first `"-"`)
+
+#### Scenario: Id with hyphens
+- **GIVEN** the URL of a file in the RDBMS store, for example `"fs:0b0e2f5c-7a36-4d1f-9f0e-5d5f2f1c9a11-my-report.xlsx"`
+- **WHEN** `openConnection(url)` is called
+- **THEN** the extracted UUID is `"0b0e2f5c-7a36-4d1f-9f0e-5d5f2f1c9a11"`
+
+### Requirement: URLs without OSGi
+`LocalFileStoreUrlStreamHandler` SHALL open the same URLs without OSGi classes. A service that was created with its constructor SHALL give this handler to the URLs it returns, so they can be opened although the protocol is not registered.
 
 ### Requirement: File Content Streaming
 

@@ -104,7 +104,7 @@ public class GcsS3FileStoreServiceTest {
     }
 
     @InjectMocks
-    S3FileStoreService target;
+    S3FileStoreService target = new S3FileStoreService();
 
     @Mock
     MimeTypeService mimeTypeServiceMock;
