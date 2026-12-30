@@ -226,3 +226,13 @@ The end gates (`code-review`, `code-quality`) remain unchanged and run at comple
 Per-turn DOX doctrine — the kb-first READ discipline and the directory `AGENTS.md`
 WRITE discipline — is injected by the `pi-dashboard-kb-extension`. Tune it in
 `.pi/dashboard/knowledge_base.json` under the `doctrine` key (`inject`, `write`).
+
+<!-- dox-check -->
+## Pull request check for `AGENTS.md` rows
+
+A check fails a pull request when a changed file's row was not updated, a file has no row, or a row names a
+missing file. Run it before you push: `python3 .github/scripts/check-dox.py --base origin/develop`
+(`origin/master` in a repository without `develop`).
+
+Row still right after the change? Put this in the last lines of a commit message, only after reading the row:
+`Dox-Unchanged: <reason>`
