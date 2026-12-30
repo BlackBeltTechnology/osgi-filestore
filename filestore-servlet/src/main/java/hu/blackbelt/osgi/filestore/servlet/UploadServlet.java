@@ -358,7 +358,7 @@ public class UploadServlet extends HttpServlet implements Servlet {
         } catch (UploadTimeoutException e) {
             response.setStatus(HttpServletResponse.SC_REQUEST_TIMEOUT);
             renderJsonResponse(request, response, String.format(XML_ERROR_S_ERROR, MSG_TIMEOUT_RECEIVING_FILE));
-        } catch (UploadSizeLimitException e) {
+        } catch (UploadSizeLimitException | UploadPartLimitException e) {
             response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
             renderJsonResponse(request, response, String.format(XML_ERROR_S_ERROR, e.getMessage()));
         } catch (TokenRequiredException e) {
@@ -583,6 +583,8 @@ public class UploadServlet extends HttpServlet implements Servlet {
             org.apache.commons.fileupload.servlet.ServletFileUpload uploader = new org.apache.commons.fileupload.servlet.ServletFileUpload(factory);
             uploader.setSizeMax(maxFileSize != null && maxFileSize > maxSize ? maxFileSize : maxSize);
             uploader.setFileSizeMax(maxFileSize != null ? maxFileSize : this.maxFileSize);
+            uploader.setFileCountMax(Constants.MAX_PARTS);
+            uploader.setPartHeaderSizeMax(Constants.MAX_PART_HEADER_BYTES);
             uploader.setProgressListener(listener);
 
             // Receive the files
@@ -618,6 +620,10 @@ public class UploadServlet extends HttpServlet implements Servlet {
             throw ex;
         } catch (org.apache.commons.fileupload.FileUploadBase.SizeLimitExceededException e) {
             RuntimeException ex = new UploadSizeLimitException(e.getPermittedSize(), e.getActualSize());
+            listener.setException(ex);
+            throw ex;
+        } catch (org.apache.commons.fileupload.FileCountLimitExceededException e) {
+            RuntimeException ex = new UploadPartLimitException(e.getLimit());
             listener.setException(ex);
             throw ex;
         } catch (UploadSizeLimitException | UploadCanceledException | UploadTimeoutException e) {

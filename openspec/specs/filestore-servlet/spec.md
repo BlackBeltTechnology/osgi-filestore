@@ -51,6 +51,16 @@ The `UploadServlet.doPost(...)` SHALL accept multipart HTTP POST requests parsed
 
 The `UploadServlet` SHALL enforce configurable size limits. `Config.maxSize()` (default `50 * 1024 * 1024` KB) sets the maximum request size. `Config.maxFileSize()` (default `50 * 1024 * 1024` KB) sets the maximum individual file size. The `checkRequest(...)` method SHALL throw `UploadSizeLimitException` if `Content-Length` exceeds `maxSize`. The `ServletFileUpload` instance SHALL have `setSizeMax(...)` and `setFileSizeMax(...)` called with the effective limits. If an upload token contains `UploadClaim.MAX_FILE_SIZE`, that value SHALL override `maxFileSize` for `setFileSizeMax(...)` and SHALL override `maxSize` for `setSizeMax(...)` only if it exceeds the configured `maxSize`.
 
+A request SHALL have at most 100 parts, and the headers of a part at most 2048 bytes. `commons-fileupload` has no limit for the first, and its default of 512 bytes for the second is too short for long file names.
+
+#### Scenario: Very many parts
+- **WHEN** a multipart POST has more than 100 parts
+- **THEN** the response status is 400 with an error message about the limit, and no file is stored
+
+#### Scenario: Long file name
+- **WHEN** a file has a name of 255 characters with accented letters
+- **THEN** it is stored with this name
+
 #### Scenario: Request exceeds maximum size
 - **GIVEN** `UploadServlet` is configured with `maxSize = 1048576` (1 MB)
 - **WHEN** a POST request is sent with `Content-Length: 2097152` (2 MB)
