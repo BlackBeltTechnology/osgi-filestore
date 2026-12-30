@@ -304,7 +304,7 @@ public class UploadServlet extends HttpServlet implements Servlet {
             }
             final Token<UploadClaim> uploadToken;
             if (tokenValidator != null) {
-                uploadToken = tokenValidator.parseUploadToken(request.getHeader(HEADER_TOKEN));
+                uploadToken = UploadUtils.isBlank(request.getHeader(HEADER_TOKEN)) ? null : tokenValidator.parseUploadToken(request.getHeader(HEADER_TOKEN));
                 if (uploadToken == null) {
                     throw new TokenRequiredException(UploadUtils.getMessage(KEY_MISSING_TOKEN, HEADER_TOKEN));
                 }
