@@ -219,3 +219,9 @@ On activation, `UploadServlet` and `DownloadServlet` SHALL log at WARN level, on
 - **WHEN** the servlet is activated
 - **THEN** no WARN entry about unsafe configuration is logged
 
+### Requirement: Use without OSGi
+`UploadServlet` and `DownloadServlet` SHALL have a public constructor with all dependencies and settings. An instance created with it SHALL behave like the OSGi component with the same settings. The settings are in `FileStoreServletSettings` with the defaults of the OSGi configuration, except that a token is required by default. The caller mounts the servlets.
+
+#### Scenario: No OSGi classes
+- **WHEN** the servlets are created in an application that has no OSGi classes
+- **THEN** loading and creating them SHALL succeed

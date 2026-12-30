@@ -52,7 +52,7 @@ public class RdbmsFilestoreTest {
     private static final String TEXT_PLAIN = "text/plain";
 
     @InjectMocks
-    RdbmsFileStoreService target;
+    RdbmsFileStoreService target = new RdbmsFileStoreService();
 
     @Mock
     MimeTypeService mimeTypeServiceMock;
@@ -115,6 +115,15 @@ public class RdbmsFilestoreTest {
         assertThat(new String(ByteStreams.toByteArray(target.get(fileId))), equalTo("test"));
     }
 
+
+    /** The ids of this store contain hyphens, and so does the file name. */
+    @Test
+    public void testAccessUrlCanBeRead() throws IOException {
+        final RdbmsFileStoreService withoutOsgi = new RdbmsFileStoreService(target.dataSource, mimeTypeServiceMock, "judostore", "FILESTORE_CamelCase");
+        String fileId = withoutOsgi.put(this.getClass().getClassLoader().getResourceAsStream("test.txt"), "my-test.txt", "text/plain");
+        assertThat(withoutOsgi.getAccessUrl(fileId).toString(), equalTo("judostore:" + fileId + "-my-test.txt"));
+        assertThat(new String(ByteStreams.toByteArray(withoutOsgi.getAccessUrl(fileId).openStream())), equalTo("test"));
+    }
 
     @Test
     public void testGetIllegalFileId() {

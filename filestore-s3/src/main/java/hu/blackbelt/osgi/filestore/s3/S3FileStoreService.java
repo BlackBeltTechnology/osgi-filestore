@@ -1,5 +1,7 @@
 package hu.blackbelt.osgi.filestore.s3;
 
+import hu.blackbelt.osgi.filestore.urlhandler.LocalFileStoreUrlStreamHandler;
+import java.net.URLStreamHandler;
 import hu.blackbelt.osgi.filestore.api.FileStoreService;
 import hu.blackbelt.osgi.filestore.api.FilenameUtils;
 import hu.blackbelt.osgi.filestore.urlhandler.FileStoreUrlStreamHandler;
@@ -73,24 +75,49 @@ public class S3FileStoreService implements FileStoreService {
 
     private ServiceRegistration<URLStreamHandlerService> urlStreamHandlerServiceServiceRegistration;
 
-    @Activate
-    void activate(BundleContext context, Config config) {
-        protocol = config.protocol() != null ? config.protocol().toLowerCase() : null;
-        bucketName = config.bucketName();
+    /** Only for the URLs of an instance without OSGi. */
+    private URLStreamHandler urlStreamHandler;
 
-        if (config.endpoint() != null && config.endpoint().toLowerCase().startsWith("http://")) {
+    /** For OSGi. */
+    public S3FileStoreService() {
+    }
+
+    /**
+     * Creates a service without OSGi.
+     *
+     * @param mimeTypeService finds the MIME type by file name and the other way round
+     * @param protocol        protocol of the access URLs
+     * @param bucketName      bucket of the files
+     * @param region          region of the bucket
+     * @param accessKey       access key
+     * @param secretKey       secret key
+     * @param endpoint        URL of a service other than AWS, null or empty: AWS
+     */
+    public S3FileStoreService(final MimeTypeService mimeTypeService, final String protocol, final String bucketName, final String region,
+                              final String accessKey, final String secretKey, final String endpoint) {
+        this.mimeTypeService = mimeTypeService;
+        configure(protocol, bucketName, region, accessKey, secretKey, endpoint);
+        urlStreamHandler = new LocalFileStoreUrlStreamHandler(this);
+    }
+
+    private void configure(final String configuredProtocol, final String configuredBucketName, final String region,
+                           final String accessKey, final String secretKey, final String configuredEndpoint) {
+        protocol = configuredProtocol != null ? configuredProtocol.toLowerCase() : null;
+        bucketName = configuredBucketName;
+
+        if (configuredEndpoint != null && configuredEndpoint.toLowerCase().startsWith("http://")) {
             log.warn("S3 filestore endpoint {} is cleartext: signed credentials and file content travel unencrypted,"
-                    + " use https:// outside of local development", config.endpoint());
+                    + " use https:// outside of local development", configuredEndpoint);
         }
 
         if (s3Client == null) {
             var builder = Client.s3()
-                    .region(config.region())
-                    .accessKey(config.accessKey())
-                    .secretKey(config.secretKey());
+                    .region(region)
+                    .accessKey(accessKey)
+                    .secretKey(secretKey);
 
-            if (config.endpoint() != null && !config.endpoint().isEmpty()) {
-                String ep = config.endpoint();
+            if (configuredEndpoint != null && !configuredEndpoint.isEmpty()) {
+                String ep = configuredEndpoint;
                 if (!ep.endsWith("/")) {
                     ep = ep + "/";
                 }
@@ -99,6 +126,11 @@ public class S3FileStoreService implements FileStoreService {
             }
             s3Client = builder.build();
         }
+    }
+
+    @Activate
+    void activate(BundleContext context, Config config) {
+        configure(config.protocol(), config.bucketName(), config.region(), config.accessKey(), config.secretKey(), config.endpoint());
 
         if (context != null) {
             Dictionary<String, Object> props = new Hashtable<>();
@@ -326,7 +358,7 @@ public class S3FileStoreService implements FileStoreService {
     @Override
     public URL getAccessUrl(String id) throws IOException {
         String fileId = getStrippedId(id);
-        return new URL(protocol + ":" + fileId + MINUS + getFileName(fileId));
+        return new URL(null, protocol + ":" + fileId + MINUS + getFileName(fileId), urlStreamHandler);
     }
 
     @Override
