@@ -55,7 +55,7 @@ A request SHALL have at most 100 parts, and the headers of a part at most 2048 b
 
 #### Scenario: Very many parts
 - **WHEN** a multipart POST has more than 100 parts
-- **THEN** it is refused and no file is stored
+- **THEN** the response status is 400 with an error message about the limit, and no file is stored
 
 #### Scenario: Long file name
 - **WHEN** a file has a name of 255 characters with accented letters

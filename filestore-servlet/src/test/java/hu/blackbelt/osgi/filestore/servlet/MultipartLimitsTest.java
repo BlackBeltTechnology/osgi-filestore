@@ -38,6 +38,7 @@ import java.util.Map;
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.doAnswer;
@@ -93,6 +94,8 @@ class MultipartLimitsTest {
     void veryManyPartsAreRefused() throws Exception {
         upload(5000, "a.docx");
 
+        verify(response).setStatus(HttpServletResponse.SC_BAD_REQUEST);
+        verify(response.getWriter()).print(contains("more than 100 parts"));
         verifyNoInteractions(files);
     }
 
