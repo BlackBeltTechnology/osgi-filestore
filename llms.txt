@@ -5,7 +5,7 @@
 Key facts:
 - Java 21, Apache License 2.0
 - Maven multi-module project, 14 modules
-- OSGi bundles running in Apache Karaf 4.4.7 with Declarative Services
+- OSGi bundles running in Apache Karaf 4.5.1 with Declarative Services
 - Spring JDBC + Liquibase for RDBMS backend, Guava for metadata caching
 - jose4j for JWT token creation/validation
 - Apache Commons FileUpload for multipart HTTP uploads

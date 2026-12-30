@@ -24,10 +24,11 @@ import hu.blackbelt.osgi.filestore.api.FileStoreService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import javax.servlet.ServletInputStream;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.HttpSession;
+import jakarta.servlet.ReadListener;
+import jakarta.servlet.ServletInputStream;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.net.URL;
@@ -106,13 +107,28 @@ class MultipartLimitsTest {
                     .append("\"\r\nContent-Type: ").append(DOCX).append("\r\n\r\nabc\r\n");
         }
         final byte[] bytes = body.append("--X--\r\n").toString().getBytes(UTF_8);
-        when(request.getContentLength()).thenReturn(bytes.length);
+        when(request.getContentLengthLong()).thenReturn((long) bytes.length);
         when(request.getHeader("Content-length")).thenReturn(String.valueOf(bytes.length));
         final ByteArrayInputStream in = new ByteArrayInputStream(bytes);
         when(request.getInputStream()).thenReturn(new ServletInputStream() {
             @Override
             public int read() throws IOException {
                 return in.read();
+            }
+
+            @Override
+            public boolean isFinished() {
+                return in.available() == 0;
+            }
+
+            @Override
+            public boolean isReady() {
+                return true;
+            }
+
+            @Override
+            public void setReadListener(final ReadListener listener) {
+                throw new UnsupportedOperationException();
             }
         });
         final UploadServlet servlet = new UploadServlet();
