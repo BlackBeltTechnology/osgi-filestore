@@ -150,7 +150,7 @@ public class DownloadServlet extends HttpServlet {
             }
             final Token<DownloadClaim> downloadToken;
             if (tokenValidator != null) {
-                downloadToken = tokenValidator.parseDownloadToken(request.getHeader(HEADER_TOKEN));
+                downloadToken = UploadUtils.isBlank(request.getHeader(HEADER_TOKEN)) ? null : tokenValidator.parseDownloadToken(request.getHeader(HEADER_TOKEN));
                 if (downloadToken == null) {
                     throw new TokenRequiredException(UploadUtils.getMessage(KEY_MISSING_TOKEN, HEADER_TOKEN));
                 }

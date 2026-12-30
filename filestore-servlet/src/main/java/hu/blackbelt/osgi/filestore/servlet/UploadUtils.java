@@ -310,6 +310,11 @@ public final class UploadUtils {
         renderXmlResponse(request, response, message, false);
     }
 
+    /** The validator accepts a blank token and returns one without claims, so a servlet has to refuse it before. */
+    static boolean isBlank(final String token) {
+        return token == null || token.isBlank();
+    }
+
     protected static void renderJsonResponse(HttpServletRequest request, HttpServletResponse response, String message) throws IOException {
         renderMessage(response, XML.toJSONObject(message).toString(), MIMETYPE_APPLICATION_JSON);
     }
