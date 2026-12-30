@@ -91,7 +91,7 @@ osgi-filestore/
 - **Liquibase** — database schema management (via osgi-liquibase)
 - **Google Guava** 30.1-jre — LoadingCache for metadata caching
 - **jose4j** 0.7.2 — JWT token creation and validation
-- **Apache Commons FileUpload** 1.3.3 — multipart HTTP upload parsing
+- **Apache Commons FileUpload** 1.6.0 — multipart HTTP upload parsing
 - **Apache Sling Commons MIME** 2.1.8 — MIME type resolution
 - **Lombok** 1.18.48 — boilerplate reduction (@Getter, @Setter, @Builder, @Slf4j)
 

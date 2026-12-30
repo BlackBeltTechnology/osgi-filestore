@@ -583,6 +583,8 @@ public class UploadServlet extends HttpServlet implements Servlet {
             org.apache.commons.fileupload.servlet.ServletFileUpload uploader = new org.apache.commons.fileupload.servlet.ServletFileUpload(factory);
             uploader.setSizeMax(maxFileSize != null && maxFileSize > maxSize ? maxFileSize : maxSize);
             uploader.setFileSizeMax(maxFileSize != null ? maxFileSize : this.maxFileSize);
+            uploader.setFileCountMax(Constants.MAX_PARTS);
+            uploader.setPartHeaderSizeMax(Constants.MAX_PART_HEADER_BYTES);
             uploader.setProgressListener(listener);
 
             // Receive the files

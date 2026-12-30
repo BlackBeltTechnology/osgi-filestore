@@ -98,8 +98,8 @@
 
     <feature name="filestore-dependencies" version="${project.version}" description="BlackBelt :: Filestore :: dependencies" install="false">
         <feature>filestore-ext-sling-mime</feature>
-        <bundle>mvn:commons-fileupload/commons-fileupload/1.3.1</bundle>
-        <bundle>mvn:commons-io/commons-io/2.6</bundle>
+        <bundle>mvn:commons-fileupload/commons-fileupload/1.6.0</bundle>
+        <bundle>mvn:commons-io/commons-io/2.19.0</bundle>
     </feature>
 
     <feature name="filestore-ext-javax-servlet-api" version="3.1.0" description="Servlet API" install="false">

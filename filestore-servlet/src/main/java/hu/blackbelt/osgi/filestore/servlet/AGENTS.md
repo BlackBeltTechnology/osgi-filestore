@@ -11,5 +11,5 @@ Files in this area. One row per source file.
 | `HasKey.java` | Small contract exposing `getKeyString()`. |
 | `UploadAction.java` | `UploadServlet` subclass that stores received multipart items into `FileStoreService` and returns the result (`executeAction`, `removeItem`). |
 | `UploadListener.java` | Session-bound `AbstractUploadListener` with a no-data timeout watcher thread. |
-| `UploadServlet.java` | DS servlet base: multipart POST parsing, size limits, progress listener, CORS, optional upload-token enforcement, XML status response. Public constructor for use without OSGi; must load without OSGi classes. See JNG-6520. Blank token header is a missing one: 403. See JNG-6521. |
+| `UploadServlet.java` | DS servlet base: multipart POST parsing, size limits, progress listener, CORS, optional upload-token enforcement, XML status response. Public constructor for use without OSGi; must load without OSGi classes. See JNG-6520. Blank token header is a missing one: 403. See JNG-6521. At most 100 parts, 2048 bytes of headers per part. See JNG-6524. |
 | `UploadUtils.java` | Static helpers for session file items, stream copy, item lookup by field/file name, thread-local request. |
