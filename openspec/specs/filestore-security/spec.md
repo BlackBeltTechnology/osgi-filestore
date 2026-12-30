@@ -155,3 +155,5 @@ On activation with `expirationTime = 0`, `DefaultTokenIssuer` SHALL log at WARN 
 - **WHEN** `DefaultTokenIssuer` is activated
 - **THEN** no WARN entry about token expiration is logged
 
+### Requirement: Use without OSGi
+`DefaultKeyProvider`, `DefaultTokenIssuer` and `DefaultTokenValidator` SHALL have a public constructor with all dependencies and settings. An instance created with it SHALL behave like the OSGi component with the same settings.

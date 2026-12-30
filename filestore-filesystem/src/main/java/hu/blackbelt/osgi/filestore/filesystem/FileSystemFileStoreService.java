@@ -20,6 +20,8 @@ package hu.blackbelt.osgi.filestore.filesystem;
  * #L%
  */
 
+import hu.blackbelt.osgi.filestore.urlhandler.LocalFileStoreUrlStreamHandler;
+import java.net.URLStreamHandler;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
@@ -94,12 +96,36 @@ public class FileSystemFileStoreService implements FileStoreService {
 
     private ServiceRegistration<URLStreamHandlerService> urlStreamHandlerServiceServiceRegistration;
 
-    @Activate
-    void activate(BundleContext context, Config config) {
-        dataStorePath = config.fileSystemStoreDirectory() != null && !config.fileSystemStoreDirectory().trim().isEmpty() ? config.fileSystemStoreDirectory() : DEFAULT_ROOT;
-        protocol = config.protocol() != null ? config.protocol().toLowerCase() : null;
+    /** Only for the URLs of an instance without OSGi. */
+    private URLStreamHandler urlStreamHandler;
+
+    /** For OSGi. */
+    public FileSystemFileStoreService() {
+    }
+
+    /**
+     * Creates a service without OSGi.
+     *
+     * @param mimeTypeService finds the MIME type by file name and the other way round
+     * @param protocol        protocol of the access URLs
+     * @param directory       directory of the files, null or empty: {@link #DEFAULT_ROOT}
+     */
+    public FileSystemFileStoreService(final MimeTypeService mimeTypeService, final String protocol, final String directory) {
+        this.mimeTypeService = mimeTypeService;
+        configure(protocol, directory);
+        urlStreamHandler = new LocalFileStoreUrlStreamHandler(this);
+    }
+
+    private void configure(final String configuredProtocol, final String directory) {
+        dataStorePath = directory != null && !directory.trim().isEmpty() ? directory : DEFAULT_ROOT;
+        protocol = configuredProtocol != null ? configuredProtocol.toLowerCase() : null;
         targetDir = new File(dataStorePath);
         targetDir.mkdirs();
+    }
+
+    @Activate
+    void activate(BundleContext context, Config config) {
+        configure(config.protocol(), config.fileSystemStoreDirectory());
 
         Dictionary props = new Hashtable();
         props.put("url.handler.protocol", protocol);
@@ -220,7 +246,7 @@ public class FileSystemFileStoreService implements FileStoreService {
     public URL getAccessUrl(String id) throws IOException {
         Objects.requireNonNull(id, FILE_ID_CANNOT_BE_NULL);
         String fileId = getStrippedId(id);
-        return new URL(protocol + ":" + fileId + MINUS + getFileName(fileId));
+        return new URL(null, protocol + ":" + fileId + MINUS + getFileName(fileId), urlStreamHandler);
     }
 
     @Override
