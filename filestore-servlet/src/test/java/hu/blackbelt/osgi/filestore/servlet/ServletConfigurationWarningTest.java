@@ -23,7 +23,7 @@ package hu.blackbelt.osgi.filestore.servlet;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.osgi.service.http.HttpService;
+import org.ops4j.pax.web.service.http.HttpService;
 
 import java.util.HashMap;
 import java.util.List;
