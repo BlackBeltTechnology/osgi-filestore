@@ -6,9 +6,10 @@ Files in this area. One row per source file.
 |---|---|
 | `AbstractUploadListener.java` | Commons-FileUpload `ProgressListener` base: tracks bytes read, percent, cancel/finish/frozen state per session. |
 | `Constants.java` | String constants for upload XML response tags and parameter names. |
-| `DownloadServlet.java` | DS servlet (config REQUIRE): GET by file id with Content-Disposition, CORS handling, optional download-token enforcement. |
+| `DownloadServlet.java` | DS servlet (config REQUIRE): GET by file id with Content-Disposition, CORS handling, optional download-token enforcement. Public constructor for use without OSGi; must load without OSGi classes. See JNG-6520. Blank token header is a missing one: 403. See JNG-6521. |
+| `FileStoreServletSettings.java` | Settings of both servlets without OSGi. Defaults of the OSGi configurations, but `tokenRequired` is true. See JNG-6520. |
 | `HasKey.java` | Small contract exposing `getKeyString()`. |
 | `UploadAction.java` | `UploadServlet` subclass that stores received multipart items into `FileStoreService` and returns the result (`executeAction`, `removeItem`). |
 | `UploadListener.java` | Session-bound `AbstractUploadListener` with a no-data timeout watcher thread. |
-| `UploadServlet.java` | DS servlet base: multipart POST parsing, size limits, progress listener, CORS, optional upload-token enforcement, XML status response. |
+| `UploadServlet.java` | DS servlet base: multipart POST parsing, size limits, progress listener, CORS, optional upload-token enforcement, XML status response. Public constructor for use without OSGi; must load without OSGi classes. See JNG-6520. Blank token header is a missing one: 403. See JNG-6521. |
 | `UploadUtils.java` | Static helpers for session file items, stream copy, item lookup by field/file name, thread-local request. |

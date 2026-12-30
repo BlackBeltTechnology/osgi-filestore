@@ -50,12 +50,35 @@ public class DefaultTokenIssuer implements TokenIssuer {
     private String expectedAudiencePrefix;
     private int expirationTimeInMinutes;
 
+    /** For OSGi. */
+    public DefaultTokenIssuer() {
+    }
+
+    /**
+     * Creates a token issuer without OSGi.
+     *
+     * @param keyProvider             key of the signature
+     * @param algorithm               JWT signature algorithm
+     * @param issuer                  issuer of the tokens
+     * @param audiencePrefix          prefix of the audience
+     * @param expirationTimeInMinutes 0: tokens never expire (not recommended)
+     */
+    public DefaultTokenIssuer(final KeyProvider keyProvider, final String algorithm, final String issuer, final String audiencePrefix,
+                              final int expirationTimeInMinutes) {
+        this.keyProvider = keyProvider;
+        configure(algorithm, issuer, audiencePrefix, expirationTimeInMinutes);
+    }
+
     @Activate
     void start(TokenServiceConfig config) {
-        algorithm = config.algorithm();
-        expectedIssuers = config.issuer();
-        expectedAudiencePrefix = config.audiencePrefix();
-        expirationTimeInMinutes = config.expirationTime();
+        configure(config.algorithm(), config.issuer(), config.audiencePrefix(), config.expirationTime());
+    }
+
+    private void configure(final String configuredAlgorithm, final String issuer, final String audiencePrefix, final int expirationTime) {
+        algorithm = configuredAlgorithm;
+        expectedIssuers = issuer;
+        expectedAudiencePrefix = audiencePrefix;
+        expirationTimeInMinutes = expirationTime;
         if (expirationTimeInMinutes <= 0) {
             log.warn("Filestore token issuer is configured with expirationTime={}, so issued upload and download"
                     + " tokens never expire", expirationTimeInMinutes);

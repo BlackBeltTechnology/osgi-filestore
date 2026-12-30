@@ -63,12 +63,17 @@ The `UploadServlet` SHALL enforce configurable size limits. `Config.maxSize()` (
 
 ### Requirement: Upload Token Enforcement
 
-When `Config.tokenRequired()` is `true`, the `UploadServlet.doPost(...)` SHALL require both `TokenValidator` and `TokenIssuer` to be bound; if either is missing, it SHALL throw `IllegalStateException`. If `TokenValidator` is bound, the servlet SHALL call `tokenValidator.parseUploadToken(request.getHeader("X-Token"))`. If the result is null, a `TokenRequiredException` SHALL be thrown and the response status SHALL be 403 (SC_FORBIDDEN).
+When `Config.tokenRequired()` is `true`, the `UploadServlet.doPost(...)` SHALL require both `TokenValidator` and `TokenIssuer` to be bound; if either is missing, it SHALL throw `IllegalStateException`. If `TokenValidator` is bound, the servlet SHALL call `tokenValidator.parseUploadToken(request.getHeader("X-Token"))`. If the header is missing, empty or blank, or the result is null, a `TokenRequiredException` SHALL be thrown and the response status SHALL be 403 (SC_FORBIDDEN).
 
 #### Scenario: Missing X-Token header when token is required
 - **GIVEN** `UploadServlet` is configured with `tokenRequired = true` and `TokenValidator` is bound
 - **WHEN** a POST request is sent without the `X-Token` header
 - **THEN** the response status is 403 and the body contains an error about missing token
+
+#### Scenario: Blank X-Token header
+- **GIVEN** `TokenValidator` is bound
+- **WHEN** an upload or a download request is sent with an empty or blank `X-Token` header
+- **THEN** the response status is 403 and the file store is not used
 
 #### Scenario: Token services not ready
 - **GIVEN** `UploadServlet` is configured with `tokenRequired = true` but `TokenIssuer` is not bound
@@ -96,7 +101,7 @@ The `DownloadServlet.doGet(...)` SHALL serve files from the filestore. The file 
 
 ### Requirement: Download Token Enforcement
 
-When `DownloadServlet.Config.tokenRequired()` is `true`, the servlet SHALL require `TokenValidator` to be bound; if not, it SHALL throw `IllegalStateException`. If `TokenValidator` is bound, the servlet SHALL call `tokenValidator.parseDownloadToken(request.getHeader("X-Token"))`. If the result is null, a `TokenRequiredException` SHALL be thrown with status 403. The token's `FILE_NAME` and `FILE_MIME_TYPE` claims SHALL serve as fallbacks if the filestore does not return a filename or content type for the given file ID.
+When `DownloadServlet.Config.tokenRequired()` is `true`, the servlet SHALL require `TokenValidator` to be bound; if not, it SHALL throw `IllegalStateException`. If `TokenValidator` is bound, the servlet SHALL call `tokenValidator.parseDownloadToken(request.getHeader("X-Token"))`. If the header is missing, empty or blank, or the result is null, a `TokenRequiredException` SHALL be thrown with status 403. The token's `FILE_NAME` and `FILE_MIME_TYPE` claims SHALL serve as fallbacks if the filestore does not return a filename or content type for the given file ID.
 
 #### Scenario: Missing X-Token header on download
 - **GIVEN** `DownloadServlet` is configured with `tokenRequired = true` and `TokenValidator` is bound
@@ -219,3 +224,9 @@ On activation, `UploadServlet` and `DownloadServlet` SHALL log at WARN level, on
 - **WHEN** the servlet is activated
 - **THEN** no WARN entry about unsafe configuration is logged
 
+### Requirement: Use without OSGi
+`UploadServlet` and `DownloadServlet` SHALL have a public constructor with all dependencies and settings. An instance created with it SHALL behave like the OSGi component with the same settings. The settings are in `FileStoreServletSettings` with the defaults of the OSGi configuration, except that a token is required by default. The caller mounts the servlets.
+
+#### Scenario: No OSGi classes
+- **WHEN** the servlets are created in an application that has no OSGi classes
+- **THEN** loading and creating them SHALL succeed

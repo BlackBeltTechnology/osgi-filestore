@@ -29,7 +29,6 @@ import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.osgi.service.component.annotations.*;
 import org.osgi.service.http.HttpService;
-import org.osgi.service.http.NamespaceException;
 import org.osgi.service.metatype.annotations.AttributeDefinition;
 import org.osgi.service.metatype.annotations.AttributeType;
 import org.osgi.service.metatype.annotations.Designate;
@@ -121,34 +120,69 @@ public class UploadServlet extends HttpServlet implements Servlet {
     @Reference(policyOption = ReferencePolicyOption.GREEDY, cardinality = ReferenceCardinality.OPTIONAL)
     TokenIssuer tokenIssuer;
 
+    /** For OSGi. */
     public UploadServlet() {
     }
 
+    /**
+     * Creates a servlet without OSGi. The caller mounts it.
+     *
+     * @param fileStoreService store of the files
+     * @param tokenValidator   validates upload tokens
+     * @param tokenIssuer      creates the download tokens in the answer
+     * @param settings         settings
+     */
+    public UploadServlet(final FileStoreService fileStoreService, final TokenValidator tokenValidator, final TokenIssuer tokenIssuer,
+                         final FileStoreServletSettings settings) {
+        this.fileStoreService = fileStoreService;
+        this.tokenValidator = tokenValidator;
+        this.tokenIssuer = tokenIssuer;
+        configure(settings);
+    }
+
     @Activate
-    @SneakyThrows({ServletException.class, NamespaceException.class})
+    // without types: a catch of NamespaceException would need the OSGi class also in an application without OSGi
+    @SneakyThrows
     protected void activate(Config config) {
-        maxSize = config.maxSize();
-        maxFileSize = config.maxFileSize();
-        noDataTimeout = config.noDataTimeout();
-        uploadDelay = config.slowUploads();
+        configure(FileStoreServletSettings.builder()
+                .maxSize(config.maxSize())
+                .maxFileSize(config.maxFileSize())
+                .noDataTimeout(config.noDataTimeout())
+                .slowUploads(config.slowUploads())
+                .servletPath(config.servletPath())
+                .tokenRequired(config.tokenRequired())
+                .corsAllowOrigin(config.cors_allowOrigin())
+                .corsAllowCredentials(config.cors_allowCredentials())
+                .corsAllowHeaders(config.cors_allowHeaders())
+                .corsExposeHeaders(config.cors_exposeHeaders())
+                .corsMaxAge(config.cors_maxAge())
+                .corsPreflightErrorStatus(config.cors_prefligthErrorStatus())
+                .build());
+        httpService.registerServlet(servletPath, this, getInitParams(servletPath), null);
+    }
+
+    private void configure(final FileStoreServletSettings settings) {
+        maxSize = settings.getMaxSize();
+        maxFileSize = settings.getMaxFileSize();
+        noDataTimeout = settings.getNoDataTimeout();
+        uploadDelay = settings.getSlowUploads();
         corsProcessor = CorsProcessor.builder()
-                .allowOrigins(config.cors_allowOrigin() != null ? Arrays.asList(config.cors_allowOrigin().split("\\s*,\\s*")) : Collections.emptyList())
-                .allowCredentials(config.cors_allowCredentials())
+                .allowOrigins(settings.getCorsAllowOrigin() != null ? Arrays.asList(settings.getCorsAllowOrigin().split("\\s*,\\s*")) : Collections.emptyList())
+                .allowCredentials(settings.isCorsAllowCredentials())
                 .allowHeaders(Stream
                         .concat(
-                                (config.cors_allowHeaders() != null ? Arrays.asList(config.cors_allowHeaders().split("\\s*,\\s*")) : Collections.<String>emptyList()).stream(),
+                                (settings.getCorsAllowHeaders() != null ? Arrays.asList(settings.getCorsAllowHeaders().split("\\s*,\\s*")) : Collections.<String>emptyList()).stream(),
                                 Arrays.asList(HEADER_TOKEN).stream())
                         .collect(Collectors.toSet()))
-                .exposeHeaders(config.cors_exposeHeaders() != null ? Arrays.asList(config.cors_exposeHeaders().split("\\s*,\\s*")) : Collections.emptyList())
-                .maxAge(config.cors_maxAge())
-                .preflightErrorStatus(config.cors_prefligthErrorStatus())
+                .exposeHeaders(settings.getCorsExposeHeaders() != null ? Arrays.asList(settings.getCorsExposeHeaders().split("\\s*,\\s*")) : Collections.emptyList())
+                .maxAge(settings.getCorsMaxAge())
+                .preflightErrorStatus(settings.getCorsPreflightErrorStatus())
                 .build();
-        servletPath = config.servletPath();
-        tokenRequired = config.tokenRequired();
-        UnsafeConfigurationWarnings.check(servletPath, tokenRequired, config.cors_allowOrigin(), config.cors_allowCredentials());
+        servletPath = settings.getServletPath();
+        tokenRequired = settings.isTokenRequired();
+        UnsafeConfigurationWarnings.check(servletPath, tokenRequired, settings.getCorsAllowOrigin(), settings.isCorsAllowCredentials());
 
         log.info(String.format(MSG_INIT_MAX_SIZE_D_UPLOAD_DELAY_D_CORS_REGEX_S, maxSize, uploadDelay, corsProcessor.getAllowOrigins()));
-        httpService.registerServlet(servletPath, this, getInitParams(servletPath), null);
     }
 
     @Deactivate
@@ -270,7 +304,7 @@ public class UploadServlet extends HttpServlet implements Servlet {
             }
             final Token<UploadClaim> uploadToken;
             if (tokenValidator != null) {
-                uploadToken = tokenValidator.parseUploadToken(request.getHeader(HEADER_TOKEN));
+                uploadToken = UploadUtils.isBlank(request.getHeader(HEADER_TOKEN)) ? null : tokenValidator.parseUploadToken(request.getHeader(HEADER_TOKEN));
                 if (uploadToken == null) {
                     throw new TokenRequiredException(UploadUtils.getMessage(KEY_MISSING_TOKEN, HEADER_TOKEN));
                 }

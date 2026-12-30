@@ -32,7 +32,7 @@ public class S3FileStoreServiceTest {
     private static final String TEXT_PLAIN = "text/plain";
 
     @InjectMocks
-    S3FileStoreService target;
+    S3FileStoreService target = new S3FileStoreService();
 
     @Mock
     MimeTypeService mimeTypeServiceMock;
