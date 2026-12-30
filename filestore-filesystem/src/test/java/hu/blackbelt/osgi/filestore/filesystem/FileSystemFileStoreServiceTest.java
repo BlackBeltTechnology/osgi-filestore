@@ -46,7 +46,7 @@ import static org.mockito.Mockito.when;
 public class FileSystemFileStoreServiceTest {
 
     @InjectMocks
-    FileSystemFileStoreService target;
+    FileSystemFileStoreService target = new FileSystemFileStoreService();
 
     @Mock
     MimeTypeService mimeTypeServiceMock;

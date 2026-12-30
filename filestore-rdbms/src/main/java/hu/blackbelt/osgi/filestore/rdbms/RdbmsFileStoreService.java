@@ -20,6 +20,8 @@ package hu.blackbelt.osgi.filestore.rdbms;
  * #L%
  */
 
+import hu.blackbelt.osgi.filestore.urlhandler.LocalFileStoreUrlStreamHandler;
+import java.net.URLStreamHandler;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
@@ -105,11 +107,37 @@ public class RdbmsFileStoreService implements FileStoreService {
 
     private String table;
 
+    /** Only for the URLs of an instance without OSGi. */
+    private URLStreamHandler urlStreamHandler;
+
+    /** For OSGi. */
+    public RdbmsFileStoreService() {
+    }
+
+    /**
+     * Creates a service without OSGi. The table has to exist, see {@code liquibase/changelog.xml}.
+     *
+     * @param dataSource      database of the files
+     * @param mimeTypeService finds the MIME type by file name and the other way round
+     * @param protocol        protocol of the access URLs
+     * @param table           table of the files
+     */
+    public RdbmsFileStoreService(final DataSource dataSource, final MimeTypeService mimeTypeService, final String protocol, final String table) {
+        this.dataSource = dataSource;
+        this.mimeTypeService = mimeTypeService;
+        configure(protocol, table);
+        urlStreamHandler = new LocalFileStoreUrlStreamHandler(this);
+    }
+
+    private void configure(final String configuredProtocol, final String configuredTable) {
+        protocol = configuredProtocol != null ? configuredProtocol.toLowerCase() : null;
+        table = configuredTable.toUpperCase();
+        jdbcTemplate = new JdbcTemplate(dataSource);
+    }
+
     @Activate
     void activate(BundleContext context, Config config) {
-        protocol = config.protocol() != null ? config.protocol().toLowerCase() : null;
-        table = config.table().toUpperCase();
-        jdbcTemplate = new JdbcTemplate(dataSource);
+        configure(config.protocol(), config.table());
 
         Dictionary props = new Hashtable();
         props.put("url.handler.protocol", protocol);
@@ -217,7 +245,7 @@ public class RdbmsFileStoreService implements FileStoreService {
     @Override
     public URL getAccessUrl(String id) throws IOException {
         String fileId = getStrippedId(id);
-        return new URL(protocol + ":" + fileId + '-' + getFileName(fileId));
+        return new URL(null, protocol + ":" + fileId + '-' + getFileName(fileId), urlStreamHandler);
     }
 
     @Override

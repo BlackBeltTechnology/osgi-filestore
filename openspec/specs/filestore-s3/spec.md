@@ -146,3 +146,5 @@ On activation, when the configured `endpoint` starts with `http://` (case-insens
 - **WHEN** the component is activated
 - **THEN** no WARN entry about the endpoint is logged
 
+### Requirement: Use without OSGi
+`S3FileStoreService` SHALL have a public constructor with all dependencies and settings. An instance created with it SHALL behave like the OSGi component with the same settings. It SHALL register nothing; its access URLs carry their own handler (see `filestore-urlhandler`).

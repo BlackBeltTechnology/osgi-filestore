@@ -198,7 +198,7 @@ public class S3FileStoreServiceMultipartWireTest {
     }
 
     @InjectMocks
-    S3FileStoreService target;
+    S3FileStoreService target = new S3FileStoreService();
 
     @Mock
     MimeTypeService mimeTypeService;

@@ -55,6 +55,30 @@ public class DefaultTokenValidator implements TokenValidator {
     private int expirationTimeInMinutes;
     private int allowedClockSkewInSeconds;
 
+    /** For OSGi. */
+    public DefaultTokenValidator() {
+    }
+
+    /**
+     * Creates a token validator without OSGi.
+     *
+     * @param keyProvider               key of the signature
+     * @param algorithm                 JWT signature algorithm
+     * @param issuers                   accepted issuers, separated by commas
+     * @param audiencePrefix            prefix of the audience
+     * @param expirationTimeInMinutes   0: tokens without expiration are accepted (not recommended)
+     * @param allowedClockSkewInSeconds accepted difference between the clocks of issuer and validator
+     */
+    public DefaultTokenValidator(final KeyProvider keyProvider, final String algorithm, final String issuers, final String audiencePrefix,
+                                 final int expirationTimeInMinutes, final int allowedClockSkewInSeconds) {
+        this.keyProvider = keyProvider;
+        this.algorithm = algorithm;
+        this.issuers = issuers;
+        this.audiencePrefix = audiencePrefix;
+        this.expirationTimeInMinutes = expirationTimeInMinutes;
+        this.allowedClockSkewInSeconds = allowedClockSkewInSeconds;
+    }
+
     @Activate
     void start(TokenServiceConfig config) {
         algorithm = config.algorithm();
