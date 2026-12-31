@@ -49,7 +49,7 @@ import org.ops4j.pax.exam.spi.reactors.PerMethod;
 import org.ops4j.pax.exam.util.Filter;
 
 import javax.inject.Inject;
-import javax.servlet.Servlet;
+import jakarta.servlet.Servlet;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;

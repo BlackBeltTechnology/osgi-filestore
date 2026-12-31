@@ -33,14 +33,15 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 class WithoutOsgiTest {
 
-    /** The classes are loaded and verified in a class loader that has no OSGi classes. */
+    /** The classes are loaded and verified in a class loader that has no OSGi, Pax Web and old servlet classes. */
     @Test
     void servletsCanBeCreatedWithoutOsgiClasses() throws Exception {
         final URL[] classPath = Arrays.stream(System.getProperty("java.class.path").split(System.getProperty("path.separator"))).map(WithoutOsgiTest::url).toArray(URL[]::new);
         try (URLClassLoader loader = new URLClassLoader(classPath, ClassLoader.getPlatformClassLoader()) {
             @Override
             protected Class<?> loadClass(final String name, final boolean resolve) throws ClassNotFoundException {
-                if (name.startsWith("org.osgi.")) {
+                if (name.startsWith("org.osgi.") || name.startsWith("org.ops4j.pax.")
+                        || name.startsWith("javax.servlet.")) { // keep-javax
                     throw new ClassNotFoundException(name);
                 }
                 return super.loadClass(name, resolve);
