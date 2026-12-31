@@ -86,12 +86,13 @@ osgi-filestore/
 
 ### Core Technologies
 - **OSGi** Core 6.0.0 + Declarative Services 1.3.0 — service registration, DI, configuration
-- **Apache Karaf** 4.4.7 — OSGi container and feature deployment
+- **Apache Karaf** 4.5.1 — OSGi container and feature deployment
 - **Spring JDBC** — database access in RDBMS backend (JdbcTemplate, DefaultLobHandler)
 - **Liquibase** — database schema management (via osgi-liquibase)
 - **Google Guava** 30.1-jre — LoadingCache for metadata caching
 - **jose4j** 0.7.2 — JWT token creation and validation
-- **Apache Commons FileUpload** 1.6.0 — multipart HTTP upload parsing
+- **Jakarta Servlet** 6.1.0 and Pax Web 11 `HttpService` — `filestore-servlet`
+- **Apache Commons FileUpload** 1.6.0 — multipart HTTP upload parsing. Knows only `javax.servlet`; `JakartaUploadContext` adapts the request
 - **Apache Sling Commons MIME** 2.1.8 — MIME type resolution
 - **Lombok** 1.18.48 — boilerplate reduction (@Getter, @Setter, @Builder, @Slf4j)
 
@@ -169,7 +170,7 @@ mvn clean install -pl '!filestore-itest'
 ## Git Workflow
 
 - **Main Branch:** `develop`
-- **Versioning:** Semantic versioning — `1.3.1-SNAPSHOT` (CI appends `date_commitId_branch` for develop builds)
+- **Versioning:** Semantic versioning — `2.0.0-SNAPSHOT` (CI appends `date_commitId_branch` for develop builds)
 - **Branching model:** GitFlow — `develop`, `feature/JNG-xxx`, `release/x.y.z`, `bugfix/JNG-xxx`, `hotfix/JNG-xxx`, `master`
 - **Commit policy:** Every commit must reference a JIRA ticket (`JNG-xxx`)
 
