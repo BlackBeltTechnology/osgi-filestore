@@ -1,0 +1,14 @@
+[
+  {
+    "path": "filestore-filesystem/src/test/resources",
+    "reason": "Test data: input or expected output that tests read or compare"
+  },
+  {
+    "path": "filestore-rdbms/src/test/resources",
+    "reason": "Test data: input or expected output that tests read or compare"
+  },
+  {
+    "path": "filestore-s3/src/test/resources",
+    "reason": "Test data: input or expected output that tests read or compare"
+  }
+]

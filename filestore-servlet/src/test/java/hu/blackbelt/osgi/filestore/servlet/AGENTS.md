@@ -1,0 +1,12 @@
+# AGENTS.md — `filestore-servlet/src/test/java/hu/blackbelt/osgi/filestore/servlet`
+
+Tests of the filestore upload and download servlets: token handling, multipart limits, configuration warnings and defaults.
+
+| File | Purpose |
+| --- | --- |
+| `BlankTokenTest.java` | Parameterized `uploadIsRefused` and `downloadIsRefused` for null, empty and blank tokens. Expects 403 and no `FileStoreService` call. The mocked validators return empty tokens for blank text. |
+| `FileStoreServletSettingsTest.java` | Checks that `FileStoreServletSettings` defaults equal the `@Default` values of `UploadServlet.Config` and `DownloadServlet.Config`. Key `cors_prefligthErrorStatus` keeps a typo from the config name. Count check adds a hard-coded `+ 2`, which the javadoc says covers `servletPath` and `tokenRequired`. |
+| `MultipartLimitsTest.java` | Tests `UploadServlet` multipart limits. A 255-character name of two-byte letters with `.docx` is accepted, 20 files are accepted, and 5000 parts are refused with 400 and a message containing "more than 100 parts". |
+| `ServletConfigurationWarningTest.java` | Checks that `UploadServlet` and `DownloadServlet` log one WARN when `tokenRequired` is false, or when `cors.allowOrigin` is `*` with `cors.allowCredentials`. Silent for safe settings. Uses `LogCapture` and an `HttpService` mock. |
+| `TestSupport.java` | Servlet-module helpers: `config`, `inject`, `activate`, which calls the one-argument `activate` method reflectively, and `LogCapture` on the root logger. |
+| `WithoutOsgiTest.java` | Loads `FileStoreServletSettings`, `UploadServlet`, `DownloadServlet` and the API types in a class loader that hides `org.osgi.`, `org.ops4j.pax.` and `javax.servlet.`. Builds both servlets with default settings. |
