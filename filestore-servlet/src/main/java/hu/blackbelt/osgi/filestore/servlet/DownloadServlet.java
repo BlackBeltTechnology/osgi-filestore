@@ -213,11 +213,7 @@ public class DownloadServlet extends HttpServlet {
             if (contentType == null && downloadToken != null) {
                 contentType = (String) downloadToken.get(DownloadClaim.FILE_MIME_TYPE);
             }
-            if (fileName != null) {
-                response.setHeader("Content-Disposition", disposition.orElse("attachment") + "; filename=\"" + fileName + "\"");
-            } else {
-                response.setHeader("Content-Disposition", disposition.orElse("attachment"));
-            }
+            response.setHeader(HEADER_CONTENT_DISPOSITION, ContentDisposition.of(disposition.orElse("attachment"), fileName));
             if (contentType != null) {
                 response.setContentType(contentType);
             }
