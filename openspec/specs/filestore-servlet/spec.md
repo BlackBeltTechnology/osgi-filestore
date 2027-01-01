@@ -111,6 +111,17 @@ The `DownloadServlet.doGet(...)` SHALL serve files from the filestore. The file 
 - **WHEN** the GET request is processed
 - **THEN** the `Content-Disposition` header is `inline; filename="<name>"` instead of `attachment`
 
+### Requirement: File name of a download
+The header `Content-Disposition` SHALL contain the exact file name. A name of ASCII characters SHALL be sent as `filename="..."`. Any other name, and a name with a quotation mark, a backslash or a control character, SHALL be sent twice: exactly in `filename*` (RFC 8187, UTF-8), and after it was reduced to Latin-1 in `filename`, which comes first.
+
+#### Scenario: Hungarian letters
+- **WHEN** the file `árvíztűrő.pdf` is downloaded
+- **THEN** the header is `attachment; filename="árvíztürö.pdf"; filename*=UTF-8''%C3%A1rv%C3%ADzt%C5%B1r%C5%91.pdf`
+
+#### Scenario: Quotation mark
+- **WHEN** the file `a"b.pdf` is downloaded
+- **THEN** `filename` is `a_b.pdf` and `filename*` is `a%22b.pdf`
+
 ### Requirement: Download Token Enforcement
 
 When `DownloadServlet.Config.tokenRequired()` is `true`, the servlet SHALL require `TokenValidator` to be bound; if not, it SHALL throw `IllegalStateException`. If `TokenValidator` is bound, the servlet SHALL call `tokenValidator.parseDownloadToken(request.getHeader("X-Token"))`. If the header is missing, empty or blank, or the result is null, a `TokenRequiredException` SHALL be thrown with status 403. The token's `FILE_NAME` and `FILE_MIME_TYPE` claims SHALL serve as fallbacks if the filestore does not return a filename or content type for the given file ID.
