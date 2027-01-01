@@ -61,6 +61,10 @@ public final class Constants {
     public static final String PARAM_MAX_FILE_SIZE = "maxFileSize";
 
     protected static final int DEFAULT_REQUEST_LIMIT_KB = 50 * 1024 * 1024;
+    /** The library has no limit of its own. */
+    protected static final int MAX_PARTS = 100;
+    /** The default of the library is 512, which is too short for a name of 255 characters with accents. */
+    protected static final int MAX_PART_HEADER_BYTES = 2048;
     protected static final int DEFAULT_SLOW_DELAY_MILLIS = 0;
 
     public static final String XML_DELETED_TRUE = "<deleted>true</deleted>";

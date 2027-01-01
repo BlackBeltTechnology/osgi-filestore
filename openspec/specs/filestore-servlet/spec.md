@@ -32,10 +32,12 @@ DownloadServlet ---@Reference---> HttpService
                 ---@Reference(optional)---> TokenValidator
                 ----uses----> CorsProcessor
 ```
+
 ## Requirements
+
 ### Requirement: Multipart File Upload
 
-The `UploadServlet.doPost(...)` SHALL accept multipart HTTP POST requests parsed via `org.apache.commons.fileupload.servlet.ServletFileUpload`. Each received `FileItem` SHALL be stored using `fileStoreService.put(InputStream, fileName, contentType)`. The response SHALL be JSON with structure `{"files":[...], "finished":"ok"}` where each file entry contains `field`, `id`, `name`, `url`, `ctype`, and `size`. If a `TokenIssuer` is available, each file entry SHALL additionally include a `token` field containing a download token with claims `FILE_ID`, `FILE_NAME`, `FILE_SIZE`, `FILE_MIME_TYPE`, and `CONTEXT`.
+The `UploadServlet.doPost(...)` SHALL accept multipart HTTP POST requests parsed via `org.apache.commons.fileupload.FileUpload`, which reads the `jakarta.servlet` request through `JakartaUploadContext`. Each received `FileItem` SHALL be stored using `fileStoreService.put(InputStream, fileName, contentType)`. The response SHALL be JSON with structure `{"files":[...], "finished":"ok"}` where each file entry contains `field`, `id`, `name`, `url`, `ctype`, and `size`. If a `TokenIssuer` is available, each file entry SHALL additionally include a `token` field containing a download token with claims `FILE_ID`, `FILE_NAME`, `FILE_SIZE`, `FILE_MIME_TYPE`, and `CONTEXT`.
 
 #### Scenario: Successful single file upload without token enforcement
 - **GIVEN** `UploadServlet` is activated with `tokenRequired = false` and `TokenValidator` is bound
@@ -50,6 +52,16 @@ The `UploadServlet.doPost(...)` SHALL accept multipart HTTP POST requests parsed
 ### Requirement: Upload Size Limits
 
 The `UploadServlet` SHALL enforce configurable size limits. `Config.maxSize()` (default `50 * 1024 * 1024` KB) sets the maximum request size. `Config.maxFileSize()` (default `50 * 1024 * 1024` KB) sets the maximum individual file size. The `checkRequest(...)` method SHALL throw `UploadSizeLimitException` if `Content-Length` exceeds `maxSize`. The `ServletFileUpload` instance SHALL have `setSizeMax(...)` and `setFileSizeMax(...)` called with the effective limits. If an upload token contains `UploadClaim.MAX_FILE_SIZE`, that value SHALL override `maxFileSize` for `setFileSizeMax(...)` and SHALL override `maxSize` for `setSizeMax(...)` only if it exceeds the configured `maxSize`.
+
+A request SHALL have at most 100 parts, and the headers of a part at most 2048 bytes. `commons-fileupload` has no limit for the first, and its default of 512 bytes for the second is too short for long file names.
+
+#### Scenario: Very many parts
+- **WHEN** a multipart POST has more than 100 parts
+- **THEN** the response status is 400 with an error message about the limit, and no file is stored
+
+#### Scenario: Long file name
+- **WHEN** a file has a name of 255 characters with accented letters
+- **THEN** it is stored with this name
 
 #### Scenario: Request exceeds maximum size
 - **GIVEN** `UploadServlet` is configured with `maxSize = 1048576` (1 MB)
@@ -190,7 +202,7 @@ When the upload finishes, if the `keep_session` parameter is not `true`, session
 
 ### Requirement: Servlet Registration and Deactivation
 
-Both `UploadServlet` and `DownloadServlet` SHALL register themselves with the OSGi `HttpService` at the configured `servletPath` during `@Activate` via `httpService.registerServlet(servletPath, this, initParams, null)`. The `initParams` dictionary SHALL contain `servlet-name` set to `"UploadServlet-<servletPath>"` or `"DownloadServlet-<servletPath>"` respectively. On `@Deactivate`, they SHALL call `httpService.unregister(servletPath)`.
+Both `UploadServlet` and `DownloadServlet` SHALL be `jakarta.servlet` servlets. They SHALL register themselves with the Pax Web `HttpService` (`org.ops4j.pax.web.service.http.HttpService`) at the configured `servletPath` during `@Activate` via `httpService.registerServlet(servletPath, this, initParams, null)`. The `initParams` dictionary SHALL contain `servlet-name` set to `"UploadServlet-<servletPath>"` or `"DownloadServlet-<servletPath>"` respectively. On `@Deactivate`, they SHALL call `httpService.unregister(servletPath)`.
 
 #### Scenario: Servlet registers at configured path
 - **GIVEN** `UploadServlet.Config` with `servletPath = "/api/upload"`
@@ -201,6 +213,11 @@ Both `UploadServlet` and `DownloadServlet` SHALL register themselves with the OS
 - **GIVEN** `DownloadServlet` was activated with `servletPath = "/api/download"`
 - **WHEN** the component is deactivated
 - **THEN** `httpService.unregister("/api/download")` is called
+
+#### Scenario: Servlets start on Karaf 4.5
+- **GIVEN** Karaf 4.5 with the feature `filestore-full` and a configuration for both servlets
+- **WHEN** a file is uploaded and downloaded over HTTP
+- **THEN** the downloaded content equals the uploaded content
 
 ### Requirement: Unsafe Servlet Configuration Warnings
 
@@ -228,5 +245,5 @@ On activation, `UploadServlet` and `DownloadServlet` SHALL log at WARN level, on
 `UploadServlet` and `DownloadServlet` SHALL have a public constructor with all dependencies and settings. An instance created with it SHALL behave like the OSGi component with the same settings. The settings are in `FileStoreServletSettings` with the defaults of the OSGi configuration, except that a token is required by default. The caller mounts the servlets.
 
 #### Scenario: No OSGi classes
-- **WHEN** the servlets are created in an application that has no OSGi classes
+- **WHEN** the servlets are created in an application that has no OSGi, Pax Web and `javax.servlet` classes
 - **THEN** loading and creating them SHALL succeed

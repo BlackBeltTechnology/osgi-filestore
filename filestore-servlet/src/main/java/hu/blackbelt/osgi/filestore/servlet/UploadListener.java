@@ -23,8 +23,8 @@ package hu.blackbelt.osgi.filestore.servlet;
 import hu.blackbelt.osgi.filestore.servlet.exceptions.UploadTimeoutException;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpSession;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import java.io.Serializable;
 import java.util.Date;
 

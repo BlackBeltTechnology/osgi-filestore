@@ -28,18 +28,18 @@ import hu.blackbelt.osgi.filestore.servlet.utils.UnsafeConfigurationWarnings;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.osgi.service.component.annotations.*;
-import org.osgi.service.http.HttpService;
+import org.ops4j.pax.web.service.http.HttpService;
 import org.osgi.service.metatype.annotations.AttributeDefinition;
 import org.osgi.service.metatype.annotations.AttributeType;
 import org.osgi.service.metatype.annotations.Designate;
 import org.osgi.service.metatype.annotations.ObjectClassDefinition;
 
-import javax.servlet.Servlet;
-import javax.servlet.ServletException;
-import javax.servlet.http.HttpServlet;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.HttpSession;
+import jakarta.servlet.Servlet;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URL;
@@ -358,7 +358,7 @@ public class UploadServlet extends HttpServlet implements Servlet {
         } catch (UploadTimeoutException e) {
             response.setStatus(HttpServletResponse.SC_REQUEST_TIMEOUT);
             renderJsonResponse(request, response, String.format(XML_ERROR_S_ERROR, MSG_TIMEOUT_RECEIVING_FILE));
-        } catch (UploadSizeLimitException e) {
+        } catch (UploadSizeLimitException | UploadPartLimitException e) {
             response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
             renderJsonResponse(request, response, String.format(XML_ERROR_S_ERROR, e.getMessage()));
         } catch (TokenRequiredException e) {
@@ -580,14 +580,16 @@ public class UploadServlet extends HttpServlet implements Servlet {
 
             // Create the factory used for uploading files,
             org.apache.commons.fileupload.FileItemFactory factory = getFileItemFactory(getContentLength(request));
-            org.apache.commons.fileupload.servlet.ServletFileUpload uploader = new org.apache.commons.fileupload.servlet.ServletFileUpload(factory);
+            org.apache.commons.fileupload.FileUpload uploader = new org.apache.commons.fileupload.FileUpload(factory);
             uploader.setSizeMax(maxFileSize != null && maxFileSize > maxSize ? maxFileSize : maxSize);
             uploader.setFileSizeMax(maxFileSize != null ? maxFileSize : this.maxFileSize);
+            uploader.setFileCountMax(Constants.MAX_PARTS);
+            uploader.setPartHeaderSizeMax(Constants.MAX_PART_HEADER_BYTES);
             uploader.setProgressListener(listener);
 
             // Receive the files
             log.info(String.format(MSG_S_PARSING_HTTP_POST_REQUEST, request.getSession().getId()));
-            uploadedItems = uploader.parseRequest(request);
+            uploadedItems = uploader.parseRequest(new JakartaUploadContext(request));
             session.removeAttribute(getSessionLastFilesKey(request));
             log.info(String.format(MSG_S_PARSED_REQUEST_D_ITEMS_RECEIVED, request.getSession().getId(), uploadedItems.size()));
 
@@ -618,6 +620,10 @@ public class UploadServlet extends HttpServlet implements Servlet {
             throw ex;
         } catch (org.apache.commons.fileupload.FileUploadBase.SizeLimitExceededException e) {
             RuntimeException ex = new UploadSizeLimitException(e.getPermittedSize(), e.getActualSize());
+            listener.setException(ex);
+            throw ex;
+        } catch (org.apache.commons.fileupload.FileCountLimitExceededException e) {
+            RuntimeException ex = new UploadPartLimitException(e.getLimit());
             listener.setException(ex);
             throw ex;
         } catch (UploadSizeLimitException | UploadCanceledException | UploadTimeoutException e) {
