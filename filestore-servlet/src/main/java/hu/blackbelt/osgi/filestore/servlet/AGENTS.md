@@ -5,7 +5,7 @@ Files in this area. One row per source file.
 | File | Purpose |
 |---|---|
 | `AbstractUploadListener.java` | Commons-FileUpload `ProgressListener` base: tracks bytes read, percent, cancel/finish/frozen state per session. |
-| `Constants.java` | String constants for upload XML response tags and parameter names. |
+| `Constants.java` | String constants for upload XML response tags and parameter names. Limits `MAX_PARTS` = 100 and `MAX_PART_HEADER_BYTES` = 2048 for commons-fileupload (its default 512 too short for accented 255-char names); `DEFAULT_REQUEST_LIMIT_KB` = 50 MB. |
 | `DownloadServlet.java` | DS servlet (config REQUIRE): GET by file id with Content-Disposition, CORS handling, optional download-token enforcement. Public constructor for use without OSGi; must load without OSGi classes. See JNG-6520. Blank token header is a missing one: 403. See JNG-6521. Registers with Pax Web `HttpService`. See change: karaf45-jakarta-runtime. |
 | `FileStoreServletSettings.java` | Settings of both servlets without OSGi. Defaults of the OSGi configurations, but `tokenRequired` is true. See JNG-6520. |
 | `HasKey.java` | Small contract exposing `getKeyString()`. |
