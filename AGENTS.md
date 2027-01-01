@@ -227,3 +227,20 @@ The end gates (`code-review`, `code-quality`) remain unchanged and run at comple
 Per-turn DOX doctrine — the kb-first READ discipline and the directory `AGENTS.md`
 WRITE discipline — is injected by the `pi-dashboard-kb-extension`. Tune it in
 `.pi/dashboard/knowledge_base.json` under the `doctrine` key (`inject`, `write`).
+
+<!-- dox-check -->
+## Pull request check for `AGENTS.md` rows
+
+Which files need a row: files in a directory that has an `AGENTS.md`. Files in the repository root need none, and files
+in an existing directory without an `AGENTS.md` need none until it gets one; never add them to this file. A new source
+directory gets its own `AGENTS.md`. Without the `kb_*` tools, search with `rg` and read the files directly.
+
+`.github/workflows/dox.yml` reports on a pull request: a changed file whose row was not updated, a deleted file that still
+has a row, and in `src/` also a new file without a row, a new directory without an `AGENTS.md`, and a new row that
+names a missing file. It does not ask for changes to `pom.xml` rows. With `--mode warn` in the workflow it only reports, with `--mode fail` it fails the pull request.
+Run it before you push: `python3 .github/scripts/check-dox.py --base origin/develop` (`origin/master` in a repository
+without `develop`).
+
+Rows still right after the change? End a commit message with an empty line and then this line:
+`Dox-Unchanged: <reason>`
+It counts for every unchanged row of the pull request, so read them all first.
